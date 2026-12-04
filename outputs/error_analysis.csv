@@ -1,0 +1,11 @@
+﻿rank,target,bookID,title,authors,publisher,language_code,num_pages,pub_year,ratings_count,text_reviews_count,actual_value,predicted_value,abs_error,signed_error
+1,average_rating,11854,Puzzle Pack: The Witch of Blackbird Pond,Mary B. Collins,Teacher's Pet Publications  Inc.,eng,134,2005,2,0,1.0,3.9408226,2.9408226,2.9408226
+2,average_rating,30651,The Art of Loving by Erich Fromm: A True Story of a Japanese Woman,Lala Okamoto,Intercultural Publishing,eng,227,2006,3,2,1.67,3.9525874,2.2825875,2.2825875
+3,average_rating,13964,The Boys of the Archangel Raphael: A Youth Confraternity in Florence  1411-1785,Konrad Eisenbichler,University of Toronto Press,eng,498,1998,1,0,2.0,4.0129633,2.0129633,2.0129633
+4,average_rating,25780,The Two Tocquevilles  Father and Son,R.R. Palmer,Princeton University Press,eng,254,1987,1,0,2.0,3.9489453,1.9489453,1.9489453
+5,average_rating,5863,V.S. Naipaul,Bruce Alvin King,Palgrave Macmillan,eng,240,2003,0,0,2.0,3.779077,1.779077,1.779077
+6,average_rating,16021,The Trouble with the Pears: An Intimate Portrait of Erzsebet Bathory,Gia Bathory Al Babel,Authorhouse,eng,272,2006,33,7,2.55,3.9573,1.4073,1.4073
+7,average_rating,39441,Challengers of the Unknown: Stolen Moments  Borrowed Time,Howard Chaykin/Michelle Madsen,DC Comics,eng,144,2006,44,8,2.82,3.9654334,1.1454334,1.1454334
+8,average_rating,34892,Bright Star's Promise,Karen A. Bale,Zebra,eng,444,1994,13,3,2.77,3.9102054,1.1402054,1.1402054
+9,average_rating,15705,Existential Meditation,Simon Cleveland,Lulu.com,eng,100,2005,11,3,4.91,3.876788,1.033212,-1.033212
+10,average_rating,36853,Tyrannosaurus Wrecks (Stanley  #1),Laura Driscoll/Alisa Klayman-Grodsky/Eric     Weiner,Disney Press,eng,24,2003,2,1,5.0,3.9780958,1.0219042,-1.0219042

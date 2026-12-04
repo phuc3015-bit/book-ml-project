@@ -1,0 +1,11 @@
+﻿rank,target,bookID,title,authors,publisher,language_code,num_pages,pub_year,ratings_count,text_reviews_count,actual_value,predicted_value,abs_error,signed_error
+1,popularity_score,42625,Nimitz Class (Admiral Arnold Morgan  #1),Patrick Robinson,HarperTorch,eng,528,1998,1,0,0.6931472,5.0276566,4.3345094,4.3345094
+2,popularity_score,3754,Dr No / Moonraker / Thunderball / From Russia with Love / On Her Majesty's Secret Service / Goldfinger,Ian Fleming,Heinemann-Octopus,eng,862,1984,0,0,0.0,3.4674652,3.4674652,3.4674652
+3,popularity_score,29905,Essential Dialogues of Plato,Plato/Benjamin Jowett/Pedro De Blas,Barnes  Noble Classics,eng,624,2005,4853,14,8.487558,5.036731,3.4508276,-3.4508276
+4,popularity_score,43808,Anne Rice's The Vampire Lestat: A Graphic Novel,Faye Perozich/Anne Rice/John Bolton/Daerick Gröss,Ballantine Books,eng,404,1991,70039,138,11.156822,7.8552084,3.3016138,-3.3016138
+5,popularity_score,5863,V.S. Naipaul,Bruce Alvin King,Palgrave Macmillan,eng,240,2003,0,0,0.0,3.2843301,3.2843301,3.2843301
+6,popularity_score,34607,The Damnation Game,Clive Barker,Random House,eng,374,1989,0,0,0.0,3.1929643,3.1929643,3.1929643
+7,popularity_score,24062,The Deep (Dive Trilogy),Gordon Korman,Turtleback Books,eng,148,2003,0,0,0.0,2.9996758,2.9996758,2.9996758
+8,popularity_score,15369,The Lord of the Rings,J.R.R. Tolkien/Brian Sibley/Michael Bakewell/Stephen  Oliver/Ian Holm/Michael Hordern/Robert Stephens/John Le Mesurier/Peter Woodthorpe/Gerard  Murphy/Hugh Dickson/Peter Vaughan/Peter Howell,BBC Audiobooks,eng,15,2003,2,0,1.0986123,4.0965514,2.997939,2.997939
+9,popularity_score,24215,Alice's Adventures in Wonderland: A Pop-Up Adaptation,Robert Sabuda/Lewis Carroll,Little Simon,en-US,12,2003,21875,111,9.993145,7.000947,2.992198,-2.992198
+10,popularity_score,16480,The Last Book of Swords: Shieldbreaker's Story (Lost Swords  #8),Fred Saberhagen,Tor Fantasy,en-US,255,1995,1233,11,7.1180162,4.242228,2.8757882,-2.8757882
