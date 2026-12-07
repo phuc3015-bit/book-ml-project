@@ -1,18 +1,8 @@
-"""Giai đoạn 3: Đánh giá tập Test (chỉ dùng duy nhất 1 lần), vẽ biểu đồ và phân tích lỗi.
-
-Thực hiện:
-- Đánh giá Baseline (Linear Regression) và BookMLP trên tập Test qua 4 chỉ số: MSE, RMSE, MAE, R^2.
-- Vẽ biểu đồ Learning Curves (đánh dấu epoch tốt nhất) và lưu vào outputs/figures/.
-- Vẽ Scatter Plot tương quan (y thực tế vs y dự đoán, kèm đường y = y_hat) và lưu vào outputs/figures/.
-- Trích xuất 10 cuốn sách sai số tuyệt đối |y - y_hat| lớn nhất ra CSV và phân tích nguyên nhân.
-"""
-
-from __future__ import annotations
+"""Đánh giá mô hình trên tập Test, vẽ biểu đồ và xuất danh sách lỗi lớn nhất."""
 
 import os
 import sys
 from pathlib import Path
-from typing import Any
 
 import joblib
 import matplotlib
@@ -31,19 +21,17 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.models import BookMLP
 
 
-def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
-    """Tính 4 chỉ số hồi quy: MSE, RMSE, MAE và R^2."""
+def compute_regression_metrics(y_true, y_pred):
     mse = float(mean_squared_error(y_true, y_pred))
-    rmse = float(np.sqrt(mse))
-    mae = float(mean_absolute_error(y_true, y_pred))
-    r2 = float(r2_score(y_true, y_pred))
-    return {"MSE": mse, "RMSE": rmse, "MAE": mae, "R2": r2}
+    return {
+        "MSE": mse,
+        "RMSE": float(np.sqrt(mse)),
+        "MAE": float(mean_absolute_error(y_true, y_pred)),
+        "R2": float(r2_score(y_true, y_pred)),
+    }
 
 
-def load_mlp_and_predict(
-    checkpoint_path: Path, X_test: np.ndarray, device: torch.device
-) -> np.ndarray:
-    """Nạp checkpoint BookMLP tốt nhất và dự đoán trên tập Test."""
+def load_mlp_and_predict(checkpoint_path, X_test, device):
     ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model = BookMLP(
         input_dim=ckpt["input_dim"],
@@ -59,12 +47,8 @@ def load_mlp_and_predict(
     return preds
 
 
-def plot_learning_curves(
-    history: dict[str, Any],
-    target_label: str,
-    save_path: Path,
-) -> None:
-    """Vẽ Learning Curves (Train Loss vs Validation Loss) và đánh dấu Best Epoch."""
+def plot_learning_curves(history, target_label, save_path):
+    """Vẽ đường cong Train Loss và Validation Loss theo epoch."""
     train_losses = history["train_losses"]
     val_losses = history["val_losses"]
     best_epoch = int(history["best_epoch"])
@@ -80,17 +64,11 @@ def plot_learning_curves(
         color="#d62728",
         linestyle="--",
         linewidth=1.5,
-        label=f"Early Stopping Best Epoch = {best_epoch}",
+        label=f"Best Epoch = {best_epoch}",
     )
-    ax.scatter(
-        [best_epoch],
-        [best_val_loss],
-        color="#d62728",
-        zorder=5,
-        s=65,
-    )
+    ax.scatter([best_epoch], [best_val_loss], color="#d62728", zorder=5, s=60)
     ax.annotate(
-        f"Best Epoch {best_epoch}\nVal MSE = {best_val_loss:.4f}",
+        f"Epoch {best_epoch}\nVal MSE = {best_val_loss:.4f}",
         xy=(best_epoch, best_val_loss),
         xytext=(max(1, best_epoch - len(epochs) * 0.25), best_val_loss * 1.15 + 0.01),
         arrowprops={"arrowstyle": "->", "color": "#d62728", "lw": 1.2},
@@ -98,7 +76,7 @@ def plot_learning_curves(
         bbox={"boxstyle": "round,pad=0.3", "fc": "white", "ec": "#d62728", "alpha": 0.9},
     )
 
-    ax.set_title(f"Learning Curves — {target_label}", fontsize=13, fontweight="bold")
+    ax.set_title(f"Learning Curves: {target_label}", fontsize=13, fontweight="bold")
     ax.set_xlabel("Epoch", fontsize=11)
     ax.set_ylabel("MSE Loss", fontsize=11)
     ax.grid(True, linestyle=":", alpha=0.6)
@@ -110,15 +88,15 @@ def plot_learning_curves(
 
 
 def plot_prediction_scatter(
-    y_true: np.ndarray,
-    y_pred_baseline: np.ndarray,
-    y_pred_mlp: np.ndarray,
-    metrics_baseline: dict[str, float],
-    metrics_mlp: dict[str, float],
-    target_label: str,
-    save_path: Path,
-) -> None:
-    """Vẽ Scatter Plot thực tế vs dự đoán (Baseline và MLP) kèm đường y = y_hat."""
+    y_true,
+    y_pred_baseline,
+    y_pred_mlp,
+    metrics_baseline,
+    metrics_mlp,
+    target_label,
+    save_path,
+):
+    """Vẽ biểu đồ tương quan giữa giá trị thực tế và dự đoán trên tập Test."""
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.4), sharex=True, sharey=True)
 
     min_val = float(min(y_true.min(), y_pred_baseline.min(), y_pred_mlp.min()))
@@ -133,21 +111,21 @@ def plot_prediction_scatter(
 
     for ax, y_pred, metrics, title, color in panels:
         ax.scatter(y_true, y_pred, alpha=0.35, s=18, color=color, edgecolors="none")
-        ax.plot(lims, lims, "r--", linewidth=1.8, label="Lý tưởng ($y = \\hat{y}$)")
+        ax.plot(lims, lims, "r--", linewidth=1.8, label="Đường y = y_hat")
         ax.set_xlim(lims)
         ax.set_ylim(lims)
         ax.set_title(
-            f"{title}\nRMSE={metrics['RMSE']:.4f} | MAE={metrics['MAE']:.4f} | $R^2$={metrics['R2']:.4f}",
+            f"{title}\nRMSE={metrics['RMSE']:.4f} | MAE={metrics['MAE']:.4f} | R2={metrics['R2']:.4f}",
             fontsize=11,
             fontweight="bold",
         )
-        ax.set_xlabel("Giá trị thực tế ($y$)", fontsize=10.5)
+        ax.set_xlabel("Giá trị thực tế (y)", fontsize=10.5)
         ax.grid(True, linestyle=":", alpha=0.6)
         ax.legend(loc="upper left", frameon=True)
 
-    axes[0].set_ylabel("Giá trị dự đoán ($\\hat{y}$)", fontsize=10.5)
+    axes[0].set_ylabel("Giá trị dự đoán (y_hat)", fontsize=10.5)
     fig.suptitle(
-        f"Tương quan Dự đoán vs Thực tế trên tập Test — {target_label}",
+        f"Dự đoán vs Thực tế trên tập Test ({target_label})",
         fontsize=13,
         fontweight="bold",
         y=1.01,
@@ -157,14 +135,8 @@ def plot_prediction_scatter(
     plt.close(fig)
 
 
-def build_error_analysis_table(
-    test_meta: pd.DataFrame,
-    y_true: np.ndarray,
-    y_pred: np.ndarray,
-    target_name: str,
-    top_k: int = 10,
-) -> pd.DataFrame:
-    """Trích xuất top_k cuốn sách có sai số tuyệt đối |y - y_hat| lớn nhất."""
+def build_error_analysis_table(test_meta, y_true, y_pred, target_name, top_k=10):
+    """Lọc ra top_k mẫu có sai số tuyệt đối |y - y_hat| lớn nhất."""
     df_err = test_meta.copy()
     df_err["target"] = target_name
     df_err["actual_value"] = y_true
@@ -199,9 +171,9 @@ def build_error_analysis_table(
     return df_top[ordered_cols]
 
 
-def summarize_error_causes(df_top: pd.DataFrame, target_name: str) -> None:
-    """In tóm tắt top 10 lỗi và phân tích nguyên nhân dựa trên dữ liệu thực tế."""
-    print(f"\n[Phân tích Top 10 lỗi lớn nhất — BookMLP | {target_name}]")
+def print_error_summary(df_top, target_name):
+    """In bảng top 10 lỗi lớn nhất và một vài thống kê nhanh để đối chiếu."""
+    print(f"\nTop 10 mẫu sai số lớn nhất ({target_name}):")
     display_cols = [
         "rank",
         "bookID",
@@ -217,32 +189,22 @@ def summarize_error_causes(df_top: pd.DataFrame, target_name: str) -> None:
     short_df["title"] = short_df["title"].str.slice(0, 40)
     print(short_df.to_string(index=False))
 
-    low_ratings_count = int((df_top["ratings_count"] < 30).sum())
-    zero_reviews_count = int((df_top["text_reviews_count"] == 0).sum())
-    extreme_pages_count = int(((df_top["num_pages"] < 50) | (df_top["num_pages"] > 800)).sum())
-
-    print(f"\n  Nhận định nguyên nhân ({target_name}):")
-    print(f"    - Số sách có lượt đánh giá rất ít (ratings_count < 30): {low_ratings_count}/10")
-    print(f"    - Số sách không có bình luận chữ (text_reviews_count = 0): {zero_reviews_count}/10")
-    print(f"    - Số sách có độ dài trang bất thường (<50 hoặc >800 trang): {extreme_pages_count}/10")
-    if target_name == "average_rating":
-        print(
-            "    - Điểm trung bình của các sách ít lượt đánh giá dễ bị nhiễu cực trị "
-            "(ví dụ 1.0 hoặc 5.0 tuyệt đối) hoặc lệch mạnh so với trung bình ~3.94 của tập dữ liệu."
-        )
-    else:
-        print(
-            "    - Mức độ phổ biến thực tế có thể chịu tác động của các yếu tố ngoài siêu dữ liệu "
-            "(độ nổi tiếng tác giả, giải thưởng, chuyển thể phim, hoặc sách có ratings_count = 0/rất thấp)."
-        )
+    low_ratings = int((df_top["ratings_count"] < 30).sum())
+    zero_reviews = int((df_top["text_reviews_count"] == 0).sum())
+    extreme_pages = int(((df_top["num_pages"] < 50) | (df_top["num_pages"] > 800)).sum())
+    print(
+        f"Thống kê nhanh top 10 ({target_name}): "
+        f"ratings_count < 30: {low_ratings}/10 | "
+        f"text_reviews_count == 0: {zero_reviews}/10 | "
+        f"số trang <50 hoặc >800: {extreme_pages}/10"
+    )
 
 
 def run_evaluation(
-    models_dir: str | Path = "outputs/models",
-    figures_dir: str | Path = "outputs/figures",
-    outputs_dir: str | Path = "outputs",
-) -> None:
-    """Chạy toàn bộ Giai đoạn 3 trên tập Test (dùng duy nhất 1 lần)."""
+    models_dir="outputs/models",
+    figures_dir="outputs/figures",
+    outputs_dir="outputs",
+):
     models_dir = Path(models_dir)
     figures_dir = Path(figures_dir)
     outputs_dir = Path(outputs_dir)
@@ -250,25 +212,21 @@ def run_evaluation(
 
     data_path = models_dir / "processed_data.pkl"
     if not data_path.exists():
-        raise FileNotFoundError(f"Không tìm thấy '{data_path}'.")
+        raise FileNotFoundError(f"Không tìm thấy {data_path}.")
 
     data = joblib.load(data_path)
-    X_test: np.ndarray = data["X_test"]
-    test_meta: pd.DataFrame = data["test_meta"]
+    X_test = data["X_test"]
+    test_meta = data["test_meta"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     targets = [
-        ("average_rating", "Điểm đánh giá trung bình (average_rating)", data["y_rating_test"]),
-        ("popularity_score", "Mức độ phổ biến (popularity_score)", data["y_pop_test"]),
+        ("average_rating", "average_rating", data["y_rating_test"]),
+        ("popularity_score", "popularity_score", data["y_pop_test"]),
     ]
 
-    print("=" * 84)
-    print("GIAI ĐOẠN 3: ĐÁNH GIÁ CUỐI CÙNG TRÊN TẬP TEST (SỬ DỤNG DUY NHẤT 1 LẦN)")
-    print("=" * 84)
-    print(f"Kích thước tập Test: X_test={X_test.shape} ({len(X_test):,} mẫu)")
+    print(f"Đánh giá trên tập Test: {len(X_test):,} mẫu ({X_test.shape[1]} đặc trưng)")
 
-    comparison_rows: list[dict[str, Any]] = []
-
+    comparison_rows = []
     for target_name, target_label, y_test in targets:
         baseline_model = joblib.load(models_dir / f"baseline_{target_name}.pkl")
         y_pred_base = baseline_model.predict(X_test)
@@ -277,10 +235,9 @@ def run_evaluation(
         y_pred_mlp = load_mlp_and_predict(models_dir / f"mlp_{target_name}.pt", X_test, device)
         metrics_mlp = compute_regression_metrics(y_test, y_pred_mlp)
 
-        comparison_rows.append({"Mục tiêu": target_name, "Mô hình": "Baseline (Linear)", **metrics_base})
-        comparison_rows.append({"Mục tiêu": target_name, "Mô hình": "BookMLP (PyTorch)", **metrics_mlp})
+        comparison_rows.append({"Mục tiêu": target_name, "Mô hình": "Linear Regression", **metrics_base})
+        comparison_rows.append({"Mục tiêu": target_name, "Mô hình": "BookMLP", **metrics_mlp})
 
-        # Vẽ biểu đồ Learning Curves & Scatter Plot
         history = joblib.load(models_dir / f"history_{target_name}.pkl")
         lc_path = figures_dir / f"learning_curve_{target_name}.png"
         sc_path = figures_dir / f"scatter_{target_name}.png"
@@ -290,25 +247,18 @@ def run_evaluation(
             y_test, y_pred_base, y_pred_mlp, metrics_base, metrics_mlp, target_label, sc_path
         )
 
-        # Phân tích lỗi Top 10
         df_top_err = build_error_analysis_table(test_meta, y_test, y_pred_mlp, target_name, top_k=10)
-        if target_name == "average_rating":
-            err_csv_path = outputs_dir / "error_analysis.csv"
-        else:
-            err_csv_path = outputs_dir / "error_analysis_popularity.csv"
+        err_csv_path = (
+            outputs_dir / "error_analysis.csv"
+            if target_name == "average_rating"
+            else outputs_dir / "error_analysis_popularity.csv"
+        )
         df_top_err.to_csv(err_csv_path, index=False, encoding="utf-8-sig")
+        print_error_summary(df_top_err, target_name)
 
-        summarize_error_causes(df_top_err, target_name)
-        print(f"    - Đã lưu bảng lỗi   : {err_csv_path}")
-        print(f"    - Learning Curve    : {lc_path}")
-        print(f"    - Scatter Plot      : {sc_path}")
-
-    print("\n" + "=" * 84)
-    print("BẢNG SO SÁNH HIỆU NĂNG TRÊN TẬP TEST (BASELINE vs BookMLP)")
-    print("=" * 84)
+    print("\nBảng so sánh trên tập Test:")
     df_comp = pd.DataFrame(comparison_rows)
     print(df_comp.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
-    print("=" * 84)
 
 
 if __name__ == "__main__":
